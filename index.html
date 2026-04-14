@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>Wasm vs TS</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; line-height: 1.6; }
+        .box { border: 1px solid #ccc; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        button { padding: 10px 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #0056b3; }
+        #results { font-weight: bold; color: #d9534f; }
+    </style>
+</head>
+<body>
+    <h1>WebAssembly VS TypeScript</h1>
+    <p>Unesi broj: <input type="number" id="fibNum" value="40"></p>
+    
+    <button onclick="runBenchmark()">Zapocni test</button>
+
+    <div class="box">
+        <p id="tsResult">TypeScript vreme: -</p>
+        <p id="wasmResult">Wasm vreme: -</p>
+        <p id="results"></p>
+    </div>
+
+    <script type="module">
+        
+        import { fibWasm } from "./build/release.js";
+
+        
+        function fibTS(n) {
+            if (n <= 1) return n;
+            return fibTS(n - 1) + fibTS(n - 2);
+        }
+
+        window.runBenchmark = async () => {
+            const n = parseInt(document.getElementById('fibNum').value);
+            const tsDisplay = document.getElementById('tsResult');
+            const wasmDisplay = document.getElementById('wasmResult');
+            const finalResult = document.getElementById('results');
+
+            finalResult.innerText = "Racunam...s";
+
+            
+            const startTS = performance.now();
+            fibTS(n);
+            const endTS = performance.now();
+            const timeTS = endTS - startTS;
+            tsDisplay.innerText = `TypeScript vreme: ${timeTS.toFixed(2)} ms`;
+
+           
+            const startWasm = performance.now();
+            fibWasm(n);
+            const endWasm = performance.now();
+            const timeWasm = endWasm - startWasm;
+            wasmDisplay.innerText = `Wasm време: ${timeWasm.toFixed(2)} ms`;
+
+            const ubrzanje = (timeTS / timeWasm).toFixed(2);
+            finalResult.innerText = `WebAssembly je biо ${ubrzanje}x brzi!`;
+        };
+    </script>
+</body>
+</html>
